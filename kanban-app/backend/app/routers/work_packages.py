@@ -19,6 +19,16 @@ async def create_work_package(
     return await WorkPackageService(db).create(phase_id, current_user.id, data)
 
 
+@router.get("/projects/{project_id}/work-packages", response_model=list[WorkPackageRead])
+async def list_project_work_packages(
+    project_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    # All work packages of a project in one request (avoids one call per phase)
+    return await WorkPackageService(db).list_by_project(project_id, current_user.id)
+
+
 @router.get("/phases/{phase_id}/work-packages", response_model=list[WorkPackageRead])
 async def list_work_packages(
     phase_id: int,

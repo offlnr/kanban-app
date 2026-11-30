@@ -7,7 +7,7 @@ class WorkPackage(Base):
     __tablename__ = "work_packages"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    phase_id: Mapped[int] = mapped_column(ForeignKey("phases.id"), nullable=False)
+    phase_id: Mapped[int] = mapped_column(ForeignKey("phases.id"), index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=True)
     acceptance_criteria: Mapped[str] = mapped_column(Text, nullable=True)
