@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { IconX } from '../components/icons'
+import ProjectHeader from '../components/ProjectHeader'
 import { projectsService } from '../services/projects.service'
 import { usersService } from '../services/users.service'
 import { useToast } from '../contexts/ToastContext'
 import { useConfirm } from '../contexts/ConfirmContext'
-import LangToggle from '../components/LangToggle'
-import ThemeToggle from '../components/ThemeToggle'
 import PageLoader from '../components/PageLoader'
 import type { ProjectMembersData, MemberWithUser, MemberRole, User } from '../types'
 
@@ -19,7 +19,7 @@ const ROLE_LABELS_KEYS: Record<string, string> = {
 const ROLE_STYLES: Record<string, string> = {
   owner: 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300',
   editor: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300',
-  viewer: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300',
+  viewer: 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300',
 }
 
 function Avatar({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
@@ -29,7 +29,7 @@ function Avatar({ name, avatarUrl }: { name: string; avatarUrl?: string | null }
       <img
         src={avatarUrl}
         alt={name}
-        className="w-9 h-9 rounded-full object-cover border border-gray-200 dark:border-gray-600 shrink-0"
+        className="w-9 h-9 rounded-full object-cover border border-gray-200 dark:border-white/10 shrink-0"
       />
     )
   }
@@ -160,45 +160,17 @@ export default function MembersPage() {
       .map((m) => ({ user: m.user, role: m.role, isOwner: false, member: m })),
   ] : []
 
-  const inputCls = "border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+  const inputCls = "input !w-auto"
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      {/* Header */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shrink-0">
-        <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <button onClick={() => navigate('/dashboard')} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors shrink-0">
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <h1 className="font-semibold text-gray-900 dark:text-gray-100 truncate">{t('members.page_title')}</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <LangToggle />
-            <ThemeToggle />
-            <nav className="hidden sm:flex gap-1">
-              <Link to={`/projects/${projectId}`}         className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.kanban')}</Link>
-              <Link to={`/projects/${projectId}/edt`}     className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.wbs')}</Link>
-              <span className="text-sm font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-3 py-1.5 rounded-lg">{t('nav.members')}</span>
-              <Link to={`/projects/${projectId}/summary`} className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.summary')}</Link>
-            </nav>
-          </div>
-        </div>
-        <nav className="flex sm:hidden gap-1 px-4 pb-2">
-          <Link to={`/projects/${projectId}`}         className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-2.5 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.kanban')}</Link>
-          <Link to={`/projects/${projectId}/edt`}     className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-2.5 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.wbs')}</Link>
-          <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-2.5 py-1.5 rounded-lg">{t('nav.members')}</span>
-          <Link to={`/projects/${projectId}/summary`} className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-2.5 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.summary')}</Link>
-        </nav>
-      </header>
+    <div className="app-bg min-h-screen flex flex-col">
+      <ProjectHeader projectId={projectId} title={t('members.page_title')} active="members" />
 
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
         {/* Add member — owner only */}
         {isOwner && (
-          <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+          <div className="card p-5">
             <h2 className="font-semibold text-gray-900 dark:text-gray-100 mb-4">{t('members.add_title')}</h2>
             <form onSubmit={handleSearch} className="flex gap-2 mb-3">
               <input
@@ -212,7 +184,7 @@ export default function MembersPage() {
               <button
                 type="submit"
                 disabled={searching}
-                className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
+                className="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
               >
                 {searching ? '...' : t('members.search_btn')}
               </button>
@@ -235,7 +207,7 @@ export default function MembersPage() {
                   <select
                     value={selectedRole}
                     onChange={(e) => setSelectedRole(e.target.value as MemberRole)}
-                    className="text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="text-sm border border-gray-300 dark:border-white/10 rounded-lg px-2 py-1.5 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="editor">Editor</option>
                     <option value="viewer">Visualizador</option>
@@ -243,7 +215,7 @@ export default function MembersPage() {
                   <button
                     onClick={handleAdd}
                     disabled={adding}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                    className="bg-gradient-to-b from-indigo-500 to-indigo-600 hover:to-violet-600 shadow-glow text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors disabled:opacity-50"
                   >
                     {adding ? '...' : t('members.add_btn')}
                   </button>
@@ -254,16 +226,16 @@ export default function MembersPage() {
         )}
 
         {/* Members list */}
-        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
+        <div className="card overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-100 dark:border-white/10">
             <h2 className="font-semibold text-gray-900 dark:text-gray-100">
               {t('members.count_label')} <span className="text-gray-400 dark:text-gray-500 font-normal text-sm">({allMembers.length})</span>
             </h2>
           </div>
 
-          <ul className="divide-y divide-gray-100 dark:divide-gray-700">
+          <ul className="divide-y divide-gray-100 dark:divide-white/5">
             {allMembers.map(({ user, role, isOwner: memberIsOwner, member }) => (
-              <li key={user.id} className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+              <li key={user.id} className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 dark:hover:bg-white/5/50 transition-colors">
                 <div className="flex items-center gap-3">
                   <Avatar name={user.full_name} avatarUrl={user.avatar_url} />
                   <div>
@@ -294,7 +266,7 @@ export default function MembersPage() {
                       className="text-gray-300 dark:text-gray-600 hover:text-red-500 dark:hover:text-red-400 transition-colors text-sm p-1 rounded"
                       title={t('members.remove_member_tip')}
                     >
-                      ✕
+                      <IconX size={13} />
                     </button>
                   )}
                 </div>
@@ -304,7 +276,7 @@ export default function MembersPage() {
         </div>
 
         {/* Role legend — owner only */}
-        {isOwner && <div className="bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+        {isOwner && <div className="bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-white/10 rounded-xl p-4">
           <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">{t('members.roles_legend')}</p>
           <div className="space-y-1.5 text-sm text-gray-600 dark:text-gray-300">
             <p><span className={`text-xs font-medium px-2 py-0.5 rounded-full mr-2 ${ROLE_STYLES.owner}`}>{t('members.role_owner')}</span>{t('members.owner_desc')}</p>

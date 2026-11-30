@@ -1,9 +1,11 @@
+import { Logo } from './icons'
+
 export default function PageLoader() {
   const circ = 2 * Math.PI * 34
   const arc = circ / 3
 
   return (
-    <div className="flex h-screen items-center justify-center bg-gray-50 dark:bg-gray-900">
+    <div className="app-bg flex h-screen items-center justify-center">
       <div className="flex flex-col items-center gap-8">
 
         {/* Spinner + logo */}
@@ -14,7 +16,7 @@ export default function PageLoader() {
               cx="40" cy="40" r="34"
               stroke="currentColor"
               strokeWidth="4"
-              className="text-gray-200 dark:text-gray-700"
+              className="text-gray-200 dark:text-white/10"
             />
           </svg>
 
@@ -28,7 +30,7 @@ export default function PageLoader() {
             <defs>
               <linearGradient id="spin-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#818cf8" />
-                <stop offset="100%" stopColor="#6366f1" />
+                <stop offset="100%" stopColor="#8b5cf6" />
               </linearGradient>
             </defs>
             <circle
@@ -40,13 +42,7 @@ export default function PageLoader() {
             />
           </svg>
 
-          {/* Logo */}
-          <div className="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/30">
-            <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
-            </svg>
-          </div>
+          <Logo size={48} />
         </div>
 
         {/* Name + dots */}

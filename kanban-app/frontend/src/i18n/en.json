@@ -6,7 +6,10 @@
     "creating": "Creating...",
     "saving": "Saving...",
     "adding": "Adding...",
-    "optional": "optional"
+    "optional": "optional",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "close": "Close"
   },
   "nav": {
     "kanban": "Kanban",
@@ -14,7 +17,11 @@
     "members": "Members",
     "summary": "Summary",
     "read_only": "Read only",
-    "how_to_use": "How to use?"
+    "how_to_use": "How to use?",
+    "back": "Back to projects",
+    "export_excel": "Export to Excel",
+    "light_mode": "Light mode",
+    "dark_mode": "Dark mode"
   },
   "auth": {
     "sign_in_title": "Sign in to your account",
@@ -31,7 +38,15 @@
     "no_account": "Don't have an account?",
     "already_account": "Already have an account?",
     "sign_up_link": "Sign up",
-    "sign_in_link": "Sign in"
+    "sign_in_link": "Sign in",
+    "hero_title": "Organize your projects without friction",
+    "hero_subtitle": "Kanban boards, WBS structure and team collaboration in one place.",
+    "hero_point_1": "Drag and drop tasks between columns",
+    "hero_point_2": "Phases, work packages and estimated hours",
+    "hero_point_3": "Owner, editor and viewer roles",
+    "generic_error": "Something went wrong. Please try again.",
+    "too_many_attempts": "Too many attempts. Wait a few minutes and try again.",
+    "invalid_credentials": "Incorrect email or password."
   },
   "profile": {
     "title": "My profile",
@@ -66,7 +81,7 @@
     "loading": "Loading projects...",
     "my_projects": "My projects",
     "my_profile": "My profile",
-    "new_project": "+ New project",
+    "new_project": "New project",
     "project_name_placeholder": "Project name",
     "description_placeholder": "Description (optional)",
     "create_btn": "Create",
@@ -74,14 +89,20 @@
     "no_projects": "You don't have any projects yet.",
     "create_first": "Create your first project",
     "delete_title": "Delete project",
-    "delete_msg": "Delete \"{{name}}\"? This action cannot be undone."
+    "delete_msg": "Delete \"{{name}}\"? This action cannot be undone.",
+    "greeting": "Hi, {{name}}",
+    "subtitle": "Here are your projects. Pick one to continue where you left off.",
+    "project_count_one": "{{count}} project",
+    "project_count_other": "{{count}} projects",
+    "new_project_title": "New project",
+    "open_project": "Open"
   },
   "project": {
     "loading": "Loading project...",
     "hide_info": "Hide info",
     "project_info": "Project info",
     "viewer_banner": "You are viewing this project as a <strong>Viewer</strong>. You don't have permission to make changes.",
-    "no_columns_msg": "No columns yet — use <strong>\"+ Add column\"</strong> to create the first one.",
+    "no_columns_msg": "No columns yet — use <strong>\"Add column\"</strong> to create the first one.",
     "no_columns_guide": "First time?",
     "view_guide": "View guide",
     "delete_task_confirm": "Delete this task?",
@@ -96,10 +117,11 @@
     "task_error": "Could not create the task",
     "task_deleted": "Task deleted",
     "task_delete_error": "Could not delete the task",
-    "col_move_error": "Could not move the column"
+    "col_move_error": "Could not move the column",
+    "task_move_error": "Could not move the task"
   },
   "kanban_board": {
-    "add_column": "+ Add column",
+    "add_column": "Add column",
     "column_name_placeholder": "Column name",
     "add_btn": "Add",
     "move_left": "Move column left",
@@ -109,7 +131,7 @@
     "delete_column": "Delete column"
   },
   "kanban_column": {
-    "add_task": "+ Add task",
+    "add_task": "Add task",
     "task_title": "Task title *",
     "description": "Description (optional)",
     "priority": "Priority",
@@ -191,7 +213,12 @@
     "tip3": "Enter to save an inline edit · Escape to cancel",
     "tip4": "🎨 in the column header to change its color",
     "got_it": "Got it!",
-    "columns_example": ["To do", "In progress", "In review", "Done"]
+    "columns_example": [
+      "To do",
+      "In progress",
+      "In review",
+      "Done"
+    ]
   },
   "edt": {
     "loading": "Loading WBS...",
@@ -211,7 +238,7 @@
     "delete_phase": "Delete phase",
     "rename_wp": "Rename package",
     "delete_wp": "Delete package",
-    "add_wp": "+ Add work package",
+    "add_wp": "Add work package",
     "save_btn": "Save",
     "delete_phase_title": "Delete phase",
     "delete_phase_msg": "Delete \"{{name}}\"? All its work packages will also be deleted.",

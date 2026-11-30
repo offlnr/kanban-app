@@ -5,7 +5,7 @@ from app.core.dependencies import get_current_user
 from app.core.security import verify_password, hash_password
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
-from app.schemas.user import UserRead, UserUpdate
+from app.schemas.user import UserRead, UserUpdate, UserPublic
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -36,12 +36,12 @@ async def update_me(
         if not data.current_password:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Se requiere la contraseña actual para cambiarla",
+                detail="Current password is required to set a new one",
             )
         if not verify_password(data.current_password, current_user.password_hash):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="La contraseña actual es incorrecta",
+                detail="Current password is incorrect",
             )
         updates["password_hash"] = hash_password(data.new_password)
 
@@ -59,7 +59,7 @@ async def remove_avatar(
     return await UserRepository(db).update(current_user, avatar_url=None)
 
 
-@router.get("/search", response_model=UserRead)
+@router.get("/search", response_model=UserPublic)
 async def search_by_email(
     email: str,
     current_user: User = Depends(get_current_user),
@@ -67,5 +67,5 @@ async def search_by_email(
 ):
     user = await UserRepository(db).get_by_email(email)
     if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return user

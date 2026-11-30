@@ -1,9 +1,18 @@
 import { useState } from 'react'
+import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../contexts/AuthContext'
 import { authService } from '../services/auth.service'
 import LangToggle from '../components/LangToggle'
 import ThemeToggle from '../components/ThemeToggle'
+import { IconAlert, IconCheck, Logo } from '../components/icons'
+
+// Decorative mini board for the brand panel
+const PREVIEW = [
+  { name: 'To do', color: 'bg-sky-400', cards: [72, 54] },
+  { name: 'Doing', color: 'bg-amber-400', cards: [64, 80, 48] },
+  { name: 'Done', color: 'bg-emerald-400', cards: [58] },
+]
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -25,93 +34,159 @@ export default function LoginPage() {
       }
       const token = await authService.login(email, password)
       await login(token.access_token)
-    } catch (err: any) {
-      setError(err.response?.data?.detail ?? 'Ocurrió un error')
+    } catch (err) {
+      const status = isAxiosError(err) ? err.response?.status : undefined
+      const detail = isAxiosError(err) ? err.response?.data?.detail : undefined
+      if (status === 429) setError(t('auth.too_many_attempts'))
+      else if (status === 401) setError(t('auth.invalid_credentials'))
+      // 422 responses carry a list of validation errors, not a string
+      else setError(typeof detail === 'string' ? detail : t('auth.generic_error'))
     } finally {
       setLoading(false)
     }
   }
 
+  const switchMode = () => {
+    setMode(mode === 'login' ? 'register' : 'login')
+    setError('')
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 w-full max-w-md p-8">
-        <div className="flex justify-end gap-2 mb-2">
+    <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+      {/* Brand panel */}
+      <aside className="relative hidden overflow-hidden bg-gray-950 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-indigo-600/40 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 -bottom-32 h-[28rem] w-[28rem] rounded-full bg-violet-600/30 blur-3xl" />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '44px 44px' }}
+        />
+
+        <div className="relative flex items-center gap-2.5">
+          <Logo size={34} />
+          <span className="text-lg font-semibold tracking-tight">KanbanApp</span>
+        </div>
+
+        <div className="relative max-w-lg">
+          <h2 className="text-4xl leading-tight font-semibold tracking-tight">{t('auth.hero_title')}</h2>
+          <p className="mt-4 text-base text-gray-400">{t('auth.hero_subtitle')}</p>
+          <ul className="mt-8 space-y-3">
+            {[1, 2, 3].map((i) => (
+              <li key={i} className="flex items-center gap-3 text-sm text-gray-300">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300">
+                  <IconCheck size={12} strokeWidth={3} />
+                </span>
+                {t(`auth.hero_point_${i}`)}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="relative flex gap-3" aria-hidden="true">
+          {PREVIEW.map((col, ci) => (
+            <div
+              key={col.name}
+              className="w-40 animate-slide-up rounded-2xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur"
+              style={{ animationDelay: `${150 + ci * 120}ms` }}
+            >
+              <div className="mb-3 flex items-center gap-2 text-xs font-medium text-gray-300">
+                <span className={`h-2 w-2 rounded-full ${col.color}`} />
+                {col.name}
+              </div>
+              <div className="space-y-2">
+                {col.cards.map((w, i) => (
+                  <div key={i} className="rounded-lg border border-white/10 bg-white/[0.06] p-2.5">
+                    <div className="h-1.5 rounded-full bg-white/30" style={{ width: `${w}%` }} />
+                    <div className="mt-2 h-1.5 w-1/3 rounded-full bg-white/10" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </aside>
+
+      {/* Form */}
+      <main className="app-bg relative flex items-center justify-center p-6">
+        <div className="absolute top-4 right-4 flex gap-1">
           <LangToggle />
           <ThemeToggle />
         </div>
-        <div className="mb-8">
-          <div className="w-10 h-10 bg-indigo-600 rounded-lg mb-4 flex items-center justify-center">
-            <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
-            </svg>
-          </div>
-          <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">KanbanApp</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">{mode === 'login' ? t('auth.sign_in_title') : t('auth.create_account_title')}</p>
-        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === 'register' && (
+        <div className="w-full max-w-sm animate-slide-up">
+          <div className="mb-8">
+            <div className="mb-6 lg:hidden"><Logo size={40} /></div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {mode === 'login' ? t('auth.sign_in_title') : t('auth.create_account_title')}
+            </h1>
+            <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+              {mode === 'login' ? t('auth.no_account') : t('auth.already_account')}{' '}
+              <button onClick={switchMode} className="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+                {mode === 'login' ? t('auth.sign_up_link') : t('auth.sign_in_link')}
+              </button>
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === 'register' && (
+              <div className="animate-fade-in">
+                <label className="label" htmlFor="full_name">{t('auth.full_name')}</label>
+                <input
+                  id="full_name"
+                  type="text"
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                  className="input"
+                  placeholder={t('auth.full_name_placeholder')}
+                />
+              </div>
+            )}
+
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.full_name')}</label>
+              <label className="label" htmlFor="email">{t('auth.email')}</label>
               <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                id="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder={t('auth.full_name_placeholder')}
+                className="input"
+                placeholder={t('auth.email_placeholder')}
               />
             </div>
-          )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.email')}</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              placeholder={t('auth.email_placeholder')}
-            />
-          </div>
+            <div>
+              <label className="label" htmlFor="password">{t('auth.password')}</label>
+              <input
+                id="password"
+                type="password"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={8}
+                className="input"
+                placeholder={t('auth.password_placeholder')}
+              />
+            </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.password')}</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={8}
-              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              placeholder={t('auth.password_placeholder')}
-            />
-          </div>
+            {error && (
+              <div role="alert" className="flex animate-fade-in items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400">
+                <IconAlert size={16} className="mt-0.5 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
 
-          {error && (
-            <p className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2">{error}</p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium rounded-lg py-2 text-sm transition-colors"
-          >
-            {loading ? t('auth.loading') : mode === 'login' ? t('auth.sign_in_btn') : t('auth.register_btn')}
-          </button>
-        </form>
-
-        <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
-          {mode === 'login' ? t('auth.no_account') : t('auth.already_account')}{' '}
-          <button
-            onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}
-            className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
-          >
-            {mode === 'login' ? t('auth.sign_up_link') : t('auth.sign_in_link')}
-          </button>
-        </p>
-      </div>
+            <button type="submit" disabled={loading} className="btn-primary w-full !py-2.5">
+              {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+              {loading ? t('auth.loading') : mode === 'login' ? t('auth.sign_in_btn') : t('auth.register_btn')}
+            </button>
+          </form>
+        </div>
+      </main>
     </div>
   )
 }

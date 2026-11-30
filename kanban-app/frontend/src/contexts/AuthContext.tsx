@@ -11,6 +11,8 @@ interface AuthContextValue {
   loading: boolean
 }
 
+const REFRESH_INTERVAL_MS = 20 * 60 * 1000
+
 const AuthContext = createContext<AuthContextValue>(null!)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -30,6 +32,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem('token')
       })
       .finally(() => setLoading(false))
+  }, [token])
+
+  // Tokens are short-lived: renew while the app is open so active sessions don't expire
+  useEffect(() => {
+    if (!token) return
+    const id = setInterval(async () => {
+      try {
+        const { data } = await api.post<{ access_token: string }>('/auth/refresh')
+        localStorage.setItem('token', data.access_token)
+      } catch {
+        // 401 is handled by the api interceptor
+      }
+    }, REFRESH_INTERVAL_MS)
+    return () => clearInterval(id)
   }, [token])
 
   const login = async (newToken: string) => {

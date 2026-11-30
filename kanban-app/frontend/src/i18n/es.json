@@ -6,7 +6,10 @@
     "creating": "Creando...",
     "saving": "Guardando...",
     "adding": "Agregando...",
-    "optional": "opcional"
+    "optional": "opcional",
+    "delete": "Eliminar",
+    "confirm": "Confirmar",
+    "close": "Cerrar"
   },
   "nav": {
     "kanban": "Kanban",
@@ -14,7 +17,11 @@
     "members": "Miembros",
     "summary": "Resumen",
     "read_only": "Solo lectura",
-    "how_to_use": "¿Cómo usar?"
+    "how_to_use": "¿Cómo usar?",
+    "back": "Volver a proyectos",
+    "export_excel": "Exportar a Excel",
+    "light_mode": "Modo claro",
+    "dark_mode": "Modo oscuro"
   },
   "auth": {
     "sign_in_title": "Inicia sesión en tu cuenta",
@@ -31,7 +38,15 @@
     "no_account": "¿No tienes cuenta?",
     "already_account": "¿Ya tienes cuenta?",
     "sign_up_link": "Regístrate",
-    "sign_in_link": "Inicia sesión"
+    "sign_in_link": "Inicia sesión",
+    "hero_title": "Organiza tus proyectos sin fricción",
+    "hero_subtitle": "Tableros Kanban, estructura EDT y colaboración en equipo en un solo lugar.",
+    "hero_point_1": "Arrastra y suelta tareas entre columnas",
+    "hero_point_2": "Fases, paquetes de trabajo y horas estimadas",
+    "hero_point_3": "Roles de propietario, editor y lector",
+    "generic_error": "Ocurrió un error. Inténtalo de nuevo.",
+    "too_many_attempts": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+    "invalid_credentials": "Email o contraseña incorrectos."
   },
   "profile": {
     "title": "Mi perfil",
@@ -66,7 +81,7 @@
     "loading": "Cargando proyectos...",
     "my_projects": "Mis proyectos",
     "my_profile": "Mi perfil",
-    "new_project": "+ Nuevo proyecto",
+    "new_project": "Nuevo proyecto",
     "project_name_placeholder": "Nombre del proyecto",
     "description_placeholder": "Descripción (opcional)",
     "create_btn": "Crear",
@@ -74,14 +89,20 @@
     "no_projects": "No tienes proyectos todavía.",
     "create_first": "Crear tu primer proyecto",
     "delete_title": "Eliminar proyecto",
-    "delete_msg": "¿Eliminar \"{{name}}\"? Esta acción no se puede deshacer."
+    "delete_msg": "¿Eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
+    "greeting": "Hola, {{name}}",
+    "subtitle": "Estos son tus proyectos. Elige uno para continuar donde lo dejaste.",
+    "project_count_one": "{{count}} proyecto",
+    "project_count_other": "{{count}} proyectos",
+    "new_project_title": "Nuevo proyecto",
+    "open_project": "Abrir"
   },
   "project": {
     "loading": "Cargando proyecto...",
     "hide_info": "Ocultar info",
     "project_info": "Info proyecto",
     "viewer_banner": "Estás viendo este proyecto como <strong>Visualizador</strong>. No tienes permisos para realizar cambios.",
-    "no_columns_msg": "No hay columnas todavía — usa <strong>\"+ Agregar columna\"</strong> para crear la primera.",
+    "no_columns_msg": "No hay columnas todavía — usa <strong>\"Agregar columna\"</strong> para crear la primera.",
     "no_columns_guide": "¿Primera vez?",
     "view_guide": "Ver guía",
     "delete_task_confirm": "¿Eliminar esta tarea?",
@@ -96,10 +117,11 @@
     "task_error": "No se pudo crear la tarea",
     "task_deleted": "Tarea eliminada",
     "task_delete_error": "No se pudo eliminar la tarea",
-    "col_move_error": "No se pudo mover la columna"
+    "col_move_error": "No se pudo mover la columna",
+    "task_move_error": "No se pudo mover la tarea"
   },
   "kanban_board": {
-    "add_column": "+ Agregar columna",
+    "add_column": "Agregar columna",
     "column_name_placeholder": "Nombre de la columna",
     "add_btn": "Agregar",
     "move_left": "Mover columna a la izquierda",
@@ -109,7 +131,7 @@
     "delete_column": "Eliminar columna"
   },
   "kanban_column": {
-    "add_task": "+ Agregar tarea",
+    "add_task": "Agregar tarea",
     "task_title": "Título de la tarea *",
     "description": "Descripción (opcional)",
     "priority": "Prioridad",
@@ -191,7 +213,12 @@
     "tip3": "Enter para guardar una edición inline · Escape para cancelar",
     "tip4": "🎨 en el header de cada columna para cambiarle el color",
     "got_it": "¡Entendido!",
-    "columns_example": ["Por hacer", "En progreso", "En revisión", "Hecho"]
+    "columns_example": [
+      "Por hacer",
+      "En progreso",
+      "En revisión",
+      "Hecho"
+    ]
   },
   "edt": {
     "loading": "Cargando EDT...",
@@ -211,7 +238,7 @@
     "delete_phase": "Eliminar fase",
     "rename_wp": "Renombrar paquete",
     "delete_wp": "Eliminar paquete",
-    "add_wp": "+ Agregar paquete de trabajo",
+    "add_wp": "Agregar paquete de trabajo",
     "save_btn": "Guardar",
     "delete_phase_title": "Eliminar fase",
     "delete_phase_msg": "¿Eliminar \"{{name}}\"? Se eliminarán todos sus paquetes de trabajo.",

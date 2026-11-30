@@ -5,38 +5,45 @@ import { CSS } from '@dnd-kit/utilities'
 import type { Task } from '../../types'
 import TaskEditModal from '../TaskEditModal'
 import { useCanEdit } from '../../contexts/ProjectRoleContext'
+import { IconCalendar, IconClock, IconGrip, IconPencil, IconTrash } from '../icons'
 
-const priorityStyles: Record<string, string> = {
-  low:      'bg-green-100 dark:bg-green-950/50 text-green-700 dark:text-green-400',
-  medium:   'bg-yellow-100 dark:bg-yellow-950/50 text-yellow-700 dark:text-yellow-400',
-  high:     'bg-orange-100 dark:bg-orange-950/50 text-orange-700 dark:text-orange-400',
-  critical: 'bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-400',
+const priorityStyles: Record<string, { dot: string; text: string }> = {
+  low:      { dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-400' },
+  medium:   { dot: 'bg-amber-500',   text: 'text-amber-700 dark:text-amber-400' },
+  high:     { dot: 'bg-orange-500',  text: 'text-orange-700 dark:text-orange-400' },
+  critical: { dot: 'bg-red-500',     text: 'text-red-700 dark:text-red-400' },
 }
 
-function dueDateBadge(due_date: string, today: (key: string) => string, tomorrow: (key: string) => string, overdue: (key: string) => string): { label: string; cls: string } {
+function dueDateBadge(due_date: string, t: (key: string) => string, locale: string): { label: string; cls: string } {
   const now = new Date(); now.setHours(0, 0, 0, 0)
   const due = new Date(due_date + 'T00:00:00')
   const days = Math.round((due.getTime() - now.getTime()) / 86400000)
 
-  if (days < 0)  return { label: overdue('due_date.overdue'), cls: 'bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-400' }
-  if (days === 0) return { label: today('due_date.today'),    cls: 'bg-orange-100 dark:bg-orange-950/50 text-orange-700 dark:text-orange-400' }
-  if (days === 1) return { label: tomorrow('due_date.tomorrow'), cls: 'bg-yellow-100 dark:bg-yellow-950/50 text-yellow-700 dark:text-yellow-400' }
-  const label = due.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
-  return { label, cls: days <= 7 ? 'bg-yellow-50 dark:bg-yellow-950/30 text-yellow-600 dark:text-yellow-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400' }
+  if (days < 0)  return { label: t('due_date.overdue'),  cls: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20' }
+  if (days === 0) return { label: t('due_date.today'),    cls: 'bg-orange-50 text-orange-700 ring-orange-200 dark:bg-orange-500/10 dark:text-orange-400 dark:ring-orange-500/20' }
+  if (days === 1) return { label: t('due_date.tomorrow'), cls: 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/20' }
+  const label = due.toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+  return {
+    label,
+    cls: days <= 7
+      ? 'bg-amber-50/60 text-amber-700 ring-amber-200/70 dark:bg-amber-500/5 dark:text-amber-400 dark:ring-amber-500/15'
+      : 'bg-gray-50 text-gray-500 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10',
+  }
 }
 
 interface Props {
   task: Task
   overlay?: boolean
+  accentColor?: string | null
   onDelete?: (id: number) => void
   onEdit?: (updated: Task) => void
 }
 
-export default function TaskCard({ task: initialTask, overlay = false, onDelete, onEdit }: Props) {
+export default function TaskCard({ task: initialTask, overlay = false, accentColor, onDelete, onEdit }: Props) {
   const [task, setTask] = useState(initialTask)
   const [editing, setEditing] = useState(false)
   const canEdit = useCanEdit()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
@@ -54,62 +61,70 @@ export default function TaskCard({ task: initialTask, overlay = false, onDelete,
     onEdit?.(updated)
   }
 
+  const priority = priorityStyles[task.priority]
+
   return (
     <>
       <div
         ref={setNodeRef}
         style={style}
         {...attributes}
-        className={`group relative bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 select-none shadow-xs hover:shadow-sm hover:border-indigo-200 dark:hover:border-indigo-600 transition-all ${overlay ? 'shadow-lg rotate-1 border-indigo-300 dark:border-indigo-500' : ''}`}
+        className={`group relative overflow-hidden rounded-xl border border-gray-200/80 bg-white p-3 pl-4 shadow-card transition-all select-none hover:border-gray-300 hover:shadow-elevated dark:border-white/[0.07] dark:bg-gray-900 dark:hover:border-white/15 ${
+          overlay ? 'rotate-2 cursor-grabbing shadow-elevated ring-2 ring-indigo-500/40' : ''
+        }`}
       >
+        {/* Column colour strip */}
+        <span className="absolute inset-y-0 left-0 w-1" style={{ background: accentColor ?? 'transparent' }} />
+
         {!overlay && (
           <div
             {...listeners}
-            className="absolute left-0 top-0 bottom-0 w-5 flex items-center justify-center cursor-grab active:cursor-grabbing opacity-50 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity rounded-l-lg hover:bg-gray-50 dark:hover:bg-gray-700"
+            className="absolute inset-y-0 left-1 flex w-4 cursor-grab items-center justify-center text-gray-300 opacity-60 transition-opacity active:cursor-grabbing sm:opacity-0 sm:group-hover:opacity-100 dark:text-gray-600"
             title={t('kanban_column.drag_handle')}
           >
-            <svg className="w-3 h-3 text-gray-400 dark:text-gray-500" viewBox="0 0 10 16" fill="currentColor">
-              <circle cx="3" cy="3" r="1.2" /><circle cx="7" cy="3" r="1.2" />
-              <circle cx="3" cy="8" r="1.2" /><circle cx="7" cy="8" r="1.2" />
-              <circle cx="3" cy="13" r="1.2" /><circle cx="7" cy="13" r="1.2" />
-            </svg>
+            <IconGrip size={12} />
           </div>
         )}
 
         {!overlay && canEdit && (
-          <div className="absolute top-2 right-2 flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+          <div className="absolute top-2 right-2 flex gap-0.5 rounded-lg bg-white/90 opacity-100 backdrop-blur transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 dark:bg-gray-900/90">
             {onEdit && (
-              <button onClick={() => setEditing(true)} className="text-gray-300 dark:text-gray-600 hover:text-indigo-500 dark:hover:text-indigo-400 text-xs p-0.5 rounded transition-colors" title={t('kanban_column.edit_task')}>
-                ✎
+              <button onClick={() => setEditing(true)} className="icon-btn-sm !h-6 !w-6 hover:!text-indigo-600 dark:hover:!text-indigo-400" title={t('kanban_column.edit_task')} aria-label={t('kanban_column.edit_task')}>
+                <IconPencil size={12} />
               </button>
             )}
             {onDelete && (
-              <button onClick={() => onDelete(task.id)} className="text-gray-300 dark:text-gray-600 hover:text-red-500 dark:hover:text-red-400 text-xs p-0.5 rounded transition-colors" title={t('kanban_column.delete_task')}>
-                ✕
+              <button onClick={() => onDelete(task.id)} className="icon-btn-sm !h-6 !w-6 hover:!text-red-600 dark:hover:!text-red-400" title={t('kanban_column.delete_task')} aria-label={t('kanban_column.delete_task')}>
+                <IconTrash size={12} />
               </button>
             )}
           </div>
         )}
 
-        <p className="text-sm font-medium text-gray-800 dark:text-gray-200 leading-snug px-5">{task.title}</p>
-        {task.description && (
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 line-clamp-2 px-5">{task.description}</p>
-        )}
-        <div className="flex items-center justify-between mt-2 px-5">
-          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${priorityStyles[task.priority]}`}>
-            {t(`priority.${task.priority}`)}
-          </span>
-          <div className="flex items-center gap-1.5">
+        <div className="pl-2">
+          <p className="pr-12 text-sm leading-snug font-medium text-gray-900 dark:text-gray-100">{task.title}</p>
+          {task.description && (
+            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{task.description}</p>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className={`inline-flex items-center gap-1.5 rounded-md bg-gray-50 px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-gray-200 ring-inset dark:bg-white/5 dark:ring-white/10 ${priority.text}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${priority.dot}`} />
+              {t(`priority.${task.priority}`)}
+            </span>
             {task.due_date && (() => {
-              const { label, cls } = dueDateBadge(task.due_date, t, t, t)
+              const { label, cls } = dueDateBadge(task.due_date, t, i18n.language)
               return (
-                <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${cls}`} title={`Due: ${task.due_date}`}>
-                  📅 {label}
+                <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${cls}`} title={task.due_date}>
+                  <IconCalendar size={11} />
+                  {label}
                 </span>
               )
             })()}
             {task.estimated_hours != null && (
-              <span className="text-xs text-gray-400 dark:text-gray-500">{task.estimated_hours}h</span>
+              <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-gray-400 tabular-nums">
+                <IconClock size={11} />
+                {task.estimated_hours}h
+              </span>
             )}
           </div>
         </div>

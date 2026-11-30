@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
+import { IconCheck, IconInfo, IconX } from '../components/icons'
 
 type ToastType = 'success' | 'error' | 'info'
 
@@ -16,16 +17,16 @@ interface ToastAPI {
 
 const ToastContext = createContext<ToastAPI>(null!)
 
-const ICONS: Record<ToastType, string> = {
-  success: '✓',
-  error: '✕',
-  info: 'i',
+const ICONS: Record<ToastType, ReactNode> = {
+  success: <IconCheck size={14} strokeWidth={2.5} />,
+  error: <IconX size={14} strokeWidth={2.5} />,
+  info: <IconInfo size={14} strokeWidth={2.5} />,
 }
 
 const STYLES: Record<ToastType, string> = {
-  success: 'bg-emerald-600',
-  error: 'bg-red-600',
-  info: 'bg-indigo-600',
+  success: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+  error: 'bg-red-500/15 text-red-600 dark:text-red-400',
+  info: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -52,33 +53,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
 
       {/* Toast container */}
-      <div className="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none">
+      <div className="pointer-events-none fixed right-4 bottom-4 left-4 z-[100] flex flex-col items-end gap-2 sm:left-auto" aria-live="polite">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-medium min-w-64 max-w-80 pointer-events-auto animate-in ${STYLES[toast.type]}`}
-            style={{ animation: 'slideIn 0.2s ease-out' }}
+            role={toast.type === 'error' ? 'alert' : 'status'}
+            className="card pointer-events-auto flex w-full animate-toast-in items-center gap-3 py-3 pr-3 pl-3.5 text-sm font-medium shadow-elevated sm:w-auto sm:max-w-sm sm:min-w-72"
           >
-            <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold shrink-0">
+            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${STYLES[toast.type]}`}>
               {ICONS[toast.type]}
             </span>
             <span className="flex-1">{toast.message}</span>
-            <button
-              onClick={() => dismiss(toast.id)}
-              className="text-white/60 hover:text-white transition-colors shrink-0"
-            >
-              ✕
+            <button onClick={() => dismiss(toast.id)} className="icon-btn-sm !h-6 !w-6" aria-label="Close">
+              <IconX size={12} />
             </button>
           </div>
         ))}
       </div>
-
-      <style>{`
-        @keyframes slideIn {
-          from { transform: translateX(110%); opacity: 0; }
-          to   { transform: translateX(0);    opacity: 1; }
-        }
-      `}</style>
     </ToastContext.Provider>
   )
 }
