@@ -46,7 +46,10 @@
     "hero_point_3": "Roles de propietario, editor y lector",
     "generic_error": "Ocurrió un error. Inténtalo de nuevo.",
     "too_many_attempts": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
-    "invalid_credentials": "Email o contraseña incorrectos."
+    "invalid_credentials": "Email o contraseña incorrectos.",
+    "preview_todo": "Por hacer",
+    "preview_doing": "En curso",
+    "preview_done": "Hecho"
   },
   "profile": {
     "title": "Mi perfil",
