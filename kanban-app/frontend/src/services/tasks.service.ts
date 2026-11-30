@@ -15,6 +15,7 @@ export const tasksService = {
     priority?: TaskPriority
     estimated_hours?: number
     due_date?: string
+    assigned_to?: number
     order?: number
   }): Promise<Task> {
     const { data } = await api.post<Task>('/tasks', { order: 0, ...payload })

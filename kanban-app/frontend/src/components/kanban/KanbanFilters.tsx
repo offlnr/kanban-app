@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import type { WorkPackage, TaskPriority } from '../../types'
+import type { WorkPackage, TaskPriority, User } from '../../types'
+
+export type AssigneeFilter = 'all' | 'me' | 'none' | number
 
 const PRIORITY_KEYS = ['critical', 'high', 'medium', 'low'] as const
 
@@ -26,20 +28,23 @@ interface Props {
   workPackages: WorkPackage[]
   priorities: TaskPriority[]
   workPackageId: number | null
+  assignee: AssigneeFilter
+  members: User[]
   totalTasks: number
   visibleTasks: number
   onPriorityToggle: (p: TaskPriority) => void
   onWorkPackageChange: (id: number | null) => void
+  onAssigneeChange: (value: AssigneeFilter) => void
   onClear: () => void
 }
 
 export default function KanbanFilters({
-  workPackages, priorities, workPackageId,
+  workPackages, priorities, workPackageId, assignee, members,
   totalTasks, visibleTasks,
-  onPriorityToggle, onWorkPackageChange, onClear,
+  onPriorityToggle, onWorkPackageChange, onAssigneeChange, onClear,
 }: Props) {
   const { t } = useTranslation()
-  const isFiltered = priorities.length > 0 || workPackageId !== null
+  const isFiltered = priorities.length > 0 || workPackageId !== null || assignee !== 'all'
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-5 px-1">
@@ -80,6 +85,34 @@ export default function KanbanFilters({
           </select>
         </div>
       )}
+
+      {/* Assignee dropdown */}
+      <div className="flex items-center gap-1.5">
+        <span className="text-xs text-gray-400 dark:text-gray-500 font-medium shrink-0">{t('filters.assignee_label')}</span>
+        <select
+          value={String(assignee)}
+          onChange={(e) => {
+            const v = e.target.value
+            onAssigneeChange(v === 'all' || v === 'me' || v === 'none' ? v : Number(v))
+          }}
+          className={`text-xs border rounded-lg px-2 py-1 bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-colors ${
+            assignee !== 'all'
+              ? 'border-indigo-300 dark:border-indigo-600 text-indigo-700 dark:text-indigo-400'
+              : 'border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400'
+          }`}
+        >
+          <option value="all">{t('filters.all_assignees')}</option>
+          <option value="me">{t('filters.my_tasks')}</option>
+          <option value="none">{t('task.unassigned')}</option>
+          {members.length > 1 && (
+            <optgroup label={t('filters.assignee_label')}>
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>{m.full_name}</option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+      </div>
 
       {/* Active filter summary */}
       {isFiltered && (

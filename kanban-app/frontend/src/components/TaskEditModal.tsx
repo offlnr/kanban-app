@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconX } from './icons'
+import AssigneeSelect from './AssigneeSelect'
 import type { Task, TaskPriority } from '../types'
 import { tasksService } from '../services/tasks.service'
 import { useToast } from '../contexts/ToastContext'
@@ -19,6 +20,7 @@ export default function TaskEditModal({ task, onSave, onClose }: Props) {
   const [priority, setPriority] = useState<TaskPriority>(task.priority)
   const [hours, setHours] = useState(task.estimated_hours?.toString() ?? '')
   const [dueDate, setDueDate] = useState(task.due_date ?? '')
+  const [assignedTo, setAssignedTo] = useState<number | null>(task.assigned_to)
   const [saving, setSaving] = useState(false)
 
   const PRIORITIES: { value: TaskPriority; label: string }[] = [
@@ -39,6 +41,7 @@ export default function TaskEditModal({ task, onSave, onClose }: Props) {
         priority,
         estimated_hours: hours ? parseFloat(hours) : undefined,
         due_date: dueDate || null,
+        assigned_to: assignedTo,
       })
       onSave(updated)
       onClose()
@@ -108,14 +111,20 @@ export default function TaskEditModal({ task, onSave, onClose }: Props) {
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('task_edit.field_due_date')}</label>
-            <input
-              type="date"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              className={inputCls}
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('task.assignee')}</label>
+              <AssigneeSelect value={assignedTo} onChange={setAssignedTo} className={inputCls} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('task_edit.field_due_date')}</label>
+              <input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className={inputCls}
+              />
+            </div>
           </div>
 
           <div className="flex gap-2 pt-1">

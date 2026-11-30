@@ -11,4 +11,5 @@ export interface NewTaskPayload {
   priority: TaskPriority
   estimated_hours?: number
   due_date?: string
+  assignedTo?: number
 }

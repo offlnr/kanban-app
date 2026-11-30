@@ -177,7 +177,10 @@
     "x_of_y": "{{visible}} de {{total}} {{noun}}",
     "task_singular": "tarea",
     "task_plural": "tareas",
-    "clear": "✕ Limpiar"
+    "clear": "✕ Limpiar",
+    "assignee_label": "Responsable",
+    "all_assignees": "Todos",
+    "my_tasks": "Mis tareas"
   },
   "stats_panel": {
     "title": "Resumen del proyecto",
@@ -312,5 +315,10 @@
     "hours_completed": "Completadas",
     "hours_pending": "Pendientes",
     "phase_tasks": "{{done}}/{{total}} tareas — {{pct}}%"
+  },
+  "task": {
+    "assignee": "Responsable",
+    "unassigned": "Sin asignar",
+    "assigned_to": "Asignada a {{name}}"
   }
 }
