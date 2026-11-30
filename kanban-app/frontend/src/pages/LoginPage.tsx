@@ -9,9 +9,9 @@ import { IconAlert, IconCheck, Logo } from '../components/icons'
 
 // Decorative mini board for the brand panel
 const PREVIEW = [
-  { name: 'To do', color: 'bg-sky-400', cards: [72, 54] },
-  { name: 'Doing', color: 'bg-amber-400', cards: [64, 80, 48] },
-  { name: 'Done', color: 'bg-emerald-400', cards: [58] },
+  { key: 'preview_todo', color: 'bg-sky-400', cards: [72, 54] },
+  { key: 'preview_doing', color: 'bg-amber-400', cards: [64, 80, 48] },
+  { key: 'preview_done', color: 'bg-emerald-400', cards: [58] },
 ]
 
 export default function LoginPage() {
@@ -85,13 +85,13 @@ export default function LoginPage() {
         <div className="relative flex gap-3" aria-hidden="true">
           {PREVIEW.map((col, ci) => (
             <div
-              key={col.name}
+              key={col.key}
               className="w-40 animate-slide-up rounded-2xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur"
               style={{ animationDelay: `${150 + ci * 120}ms` }}
             >
               <div className="mb-3 flex items-center gap-2 text-xs font-medium text-gray-300">
                 <span className={`h-2 w-2 rounded-full ${col.color}`} />
-                {col.name}
+                {t(`auth.${col.key}`)}
               </div>
               <div className="space-y-2">
                 {col.cards.map((w, i) => (
