@@ -27,6 +27,12 @@ export const tasksService = {
     return data
   },
 
+  /** Persist the full order of a column; tasks listed from other columns are moved into it */
+  async reorderColumn(columnId: number, taskIds: number[]): Promise<Task[]> {
+    const { data } = await api.put<Task[]>(`/columns/${columnId}/task-order`, { task_ids: taskIds })
+    return data
+  },
+
   async remove(taskId: number): Promise<void> {
     await api.delete(`/tasks/${taskId}`)
   },

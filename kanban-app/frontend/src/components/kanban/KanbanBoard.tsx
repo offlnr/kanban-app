@@ -11,10 +11,10 @@ import {
   type DragStartEvent,
   type DragOverEvent,
   type DragEndEvent,
-  type DragCancelEvent,
 } from '@dnd-kit/core'
 import type { KanbanColumn as Col, Task, WorkPackage } from '../../types'
-import { parseColId, isColId, type NewTaskPayload } from './kanban.utils'
+import { arrayMove } from '@dnd-kit/sortable'
+import { parseColId, isColId, sortTasks, type NewTaskPayload } from './kanban.utils'
 import KanbanColumn from './KanbanColumn'
 import TaskCard from './TaskCard'
 import { tasksService } from '../../services/tasks.service'
@@ -22,8 +22,6 @@ import { kanbanColumnsService } from '../../services/kanbanColumns.service'
 import { useToast } from '../../contexts/ToastContext'
 import { useCanEdit } from '../../contexts/ProjectRoleContext'
 import { IconPlus, IconX } from '../icons'
-
-const PRIORITY_ORDER: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 }
 
 
 interface Props {
@@ -57,6 +55,8 @@ export default function KanbanBoard({
   const [colName, setColName] = useState('')
 
   const originalColumnId = useRef<number | null>(null)
+  // Board state before the drag started, restored on cancel or failed save
+  const snapshot = useRef<Task[] | null>(null)
   const tasksRef = useRef(tasks)
   tasksRef.current = tasks
 
@@ -78,6 +78,7 @@ export default function KanbanBoard({
     if (!task) return
     setActiveTask(task)
     originalColumnId.current = task.column_id
+    snapshot.current = tasksRef.current
   }
 
   const handleDragOver = ({ active, over }: DragOverEvent) => {
@@ -94,46 +95,50 @@ export default function KanbanBoard({
     )
   }
 
-  const handleDragEnd = async ({ active }: DragEndEvent) => {
+  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
     const dragged = tasksRef.current.find((t) => t.id === active.id)
+    const before = snapshot.current
+    const startColumn = originalColumnId.current
     setActiveTask(null)
+    originalColumnId.current = null
+    snapshot.current = null
+    if (!dragged || !before || startColumn === null) return
 
-    if (!dragged || originalColumnId.current === null) {
-      originalColumnId.current = null
+    // Dropped outside any column: put everything back
+    if (!over) {
+      onTasksChange(before)
       return
     }
 
-    const newColumnId = dragged.column_id
-
-    if (newColumnId === originalColumnId.current) {
-      originalColumnId.current = null
-      return
+    const columnId = dragged.column_id
+    const columnTasks = tasksRef.current.filter((t) => t.column_id === columnId).sort(sortTasks)
+    const oldIndex = columnTasks.findIndex((t) => t.id === dragged.id)
+    let newIndex = oldIndex
+    if (!isColId(String(over.id)) && Number(over.id) !== dragged.id) {
+      const overIndex = columnTasks.findIndex((t) => t.id === Number(over.id))
+      if (overIndex !== -1) newIndex = overIndex
     }
+    if (newIndex === oldIndex && columnId === startColumn) return
+
+    const reordered = arrayMove(columnTasks, oldIndex, newIndex)
+    const position = new Map(reordered.map((t, i) => [t.id, i]))
+    onTasksChange(
+      tasksRef.current.map((t) => (position.has(t.id) ? { ...t, column_id: columnId, order: position.get(t.id)! } : t))
+    )
 
     try {
-      await tasksService.update(dragged.id, { column_id: newColumnId })
+      await tasksService.reorderColumn(columnId, reordered.map((t) => t.id))
     } catch {
-      onTasksChange(
-        tasksRef.current.map((t) =>
-          t.id === dragged.id ? { ...t, column_id: originalColumnId.current! } : t
-        )
-      )
+      onTasksChange(before)
       toast.error(t('project.task_move_error'))
     }
-
-    originalColumnId.current = null
   }
 
-  const handleDragCancel = ({ active }: DragCancelEvent) => {
+  const handleDragCancel = () => {
     setActiveTask(null)
-    if (originalColumnId.current !== null) {
-      onTasksChange(
-        tasksRef.current.map((t) =>
-          t.id === active.id ? { ...t, column_id: originalColumnId.current! } : t
-        )
-      )
-    }
+    if (snapshot.current) onTasksChange(snapshot.current)
     originalColumnId.current = null
+    snapshot.current = null
   }
 
   const handleEditTask = (updated: Task) => {
@@ -200,7 +205,7 @@ export default function KanbanBoard({
               column={col}
               tasks={tasks
                 .filter((t) => t.column_id === col.id && (!taskFilter || taskFilter(t)))
-                .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || a.order - b.order)}
+                .sort(sortTasks)}
               workPackages={workPackages}
               onAddTask={onAddTask}
               onDeleteTask={onDeleteTask}
