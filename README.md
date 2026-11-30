@@ -56,8 +56,9 @@
 | SQLAlchemy + asyncpg | Async ORM |
 | Alembic | Database migrations |
 | PostgreSQL | Relational database |
-| JWT (python-jose) | Stateless authentication |
-| passlib / bcrypt | Password hashing |
+| JWT (PyJWT) | Stateless auth with sliding token refresh |
+| bcrypt | Password hashing |
+| pytest + httpx | API tests on in-memory SQLite |
 
 ---
 
@@ -136,6 +137,24 @@ npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173).
+
+### Tests
+
+```bash
+cd kanban-app/backend
+pip install -r requirements-dev.txt
+pytest
+```
+
+Tests run against an in-memory SQLite database, so PostgreSQL is not required.
+
+---
+
+## Security notes
+
+- Every task change is scoped to its project: a task cannot be moved to another project's column, and its work package and assignee must belong to the same project.
+- Login and registration are rate-limited per client (in memory, per instance; use a shared store such as Redis if the API is scaled out).
+- Access tokens are short-lived (`ACCESS_TOKEN_EXPIRE_MINUTES`, default 30) and renewed by the frontend through `POST /auth/refresh` while the app is open.
 
 ---
 
