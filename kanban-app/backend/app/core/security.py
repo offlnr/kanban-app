@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 import bcrypt
-from jose import JWTError, jwt
+import jwt
 from app.core.config import settings
 
 
@@ -23,5 +23,5 @@ def decode_access_token(token: str) -> int | None:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         user_id = payload.get("sub")
         return int(user_id) if user_id is not None else None
-    except JWTError:
+    except (jwt.PyJWTError, ValueError):
         return None
