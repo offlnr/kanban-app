@@ -21,6 +21,7 @@ import { tasksService } from '../../services/tasks.service'
 import { kanbanColumnsService } from '../../services/kanbanColumns.service'
 import { useToast } from '../../contexts/ToastContext'
 import { useCanEdit } from '../../contexts/ProjectRoleContext'
+import { IconPlus, IconX } from '../icons'
 
 const PRIORITY_ORDER: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 }
 
@@ -117,7 +118,7 @@ export default function KanbanBoard({
           t.id === dragged.id ? { ...t, column_id: originalColumnId.current! } : t
         )
       )
-      toast.error('No se pudo mover la tarea')
+      toast.error(t('project.task_move_error'))
     }
 
     originalColumnId.current = null
@@ -189,7 +190,7 @@ export default function KanbanBoard({
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
-      <div className="flex gap-4 overflow-x-auto pb-4 items-start">
+      <div className="flex h-full items-start gap-4 overflow-x-auto pb-4">
         {columns
           .slice()
           .sort((a, b) => a.order - b.order)
@@ -215,30 +216,31 @@ export default function KanbanBoard({
         {canEdit && (
           <div className="w-72 shrink-0">
             {addingCol ? (
-              <form onSubmit={handleAddColumn} className="bg-gray-100 dark:bg-gray-700 rounded-xl p-3 space-y-2">
+              <form onSubmit={handleAddColumn} className="card animate-scale-in space-y-2 p-3">
                 <input
                   autoFocus
                   value={colName}
                   onChange={(e) => setColName(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Escape' && setAddingCol(false)}
                   placeholder={t('kanban_board.column_name_placeholder')}
-                  className="w-full text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1.5 bg-white dark:bg-gray-600 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="input !rounded-lg !px-2.5 !py-1.5"
                   required
                 />
                 <div className="flex gap-1">
-                  <button type="submit" className="flex-1 bg-indigo-600 text-white text-xs font-medium rounded-lg py-1.5 hover:bg-indigo-700">
+                  <button type="submit" className="btn-primary flex-1 !rounded-lg !py-1.5 text-xs">
                     {t('kanban_board.add_btn')}
                   </button>
-                  <button type="button" onClick={() => setAddingCol(false)} className="text-xs text-gray-500 dark:text-gray-400 px-2 hover:text-gray-700 dark:hover:text-gray-200">
-                    ✕
+                  <button type="button" onClick={() => setAddingCol(false)} className="icon-btn-sm !h-8 !w-8" aria-label={t('common.cancel')}>
+                    <IconX size={14} />
                   </button>
                 </div>
               </form>
             ) : (
               <button
                 onClick={() => setAddingCol(true)}
-                className="w-full text-sm text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 bg-gray-100 dark:bg-gray-700/60 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-xl py-3 px-4 text-left transition-colors"
+                className="flex w-full items-center gap-2 rounded-2xl border-2 border-dashed border-gray-200 px-4 py-3 text-left text-sm font-medium text-gray-500 transition-colors hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-600 dark:border-white/10 dark:text-gray-400 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/5 dark:hover:text-indigo-400"
               >
-                {t('kanban_board.add_column')}
+                <IconPlus size={16} /> {t('kanban_board.add_column')}
               </button>
             )}
           </div>

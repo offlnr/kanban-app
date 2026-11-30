@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { IconX } from './icons'
 
 interface Props {
   onClose: () => void
@@ -9,14 +10,14 @@ export default function HelpModal({ onClose }: Props) {
   const columns: string[] = t('help.columns_example', { returnObjects: true }) as string[]
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onClick={onClose}>
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-lg max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 px-6 py-4 flex items-center justify-between rounded-t-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/40 backdrop-blur-sm" onClick={onClose}>
+      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-elevated border border-gray-200/80 dark:border-white/10 animate-scale-in w-full max-w-lg max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-white/10 px-6 py-4 flex items-center justify-between rounded-t-2xl">
           <div className="flex items-center gap-2">
             <span className="text-xl">📋</span>
             <h2 className="font-semibold text-gray-900 dark:text-gray-100">{t('help.title')}</h2>
           </div>
-          <button onClick={onClose} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 text-xl leading-none">✕</button>
+          <button onClick={onClose} className="icon-btn-sm" aria-label="Close"><IconX size={16} /></button>
         </div>
 
         <div className="px-6 py-5 space-y-6">
@@ -35,7 +36,7 @@ export default function HelpModal({ onClose }: Props) {
               <>
                 <p className="text-sm text-gray-600 dark:text-gray-400 ml-8">{t('help.step2_desc')}</p>
                 <div className="mt-2 ml-8 flex gap-2 flex-wrap">
-                  {columns.map((s) => <span key={s} className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-2 py-1 rounded-lg">{s}</span>)}
+                  {columns.map((s) => <span key={s} className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-1 rounded-lg">{s}</span>)}
                 </div>
                 <p className="mt-2 ml-8 text-xs text-gray-400 dark:text-gray-500">{t('help.step2_hint')}</p>
               </>
@@ -45,7 +46,7 @@ export default function HelpModal({ onClose }: Props) {
           ].map(({ titleKey, content }, i) => (
             <section key={titleKey}>
               <div className="flex items-center gap-2 mb-2">
-                <span className="w-6 h-6 bg-indigo-600 text-white text-xs font-bold rounded-full flex items-center justify-center shrink-0">{i + 1}</span>
+                <span className="w-6 h-6 bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-glow text-xs font-bold rounded-full flex items-center justify-center shrink-0">{i + 1}</span>
                 <h3 className="font-semibold text-gray-900 dark:text-gray-100">{t(titleKey)}</h3>
               </div>
               {content}
@@ -61,7 +62,7 @@ export default function HelpModal({ onClose }: Props) {
         </div>
 
         <div className="px-6 pb-5">
-          <button onClick={onClose} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl py-2.5 text-sm transition-colors">
+          <button onClick={onClose} className="w-full bg-gradient-to-b from-indigo-500 to-indigo-600 hover:to-violet-600 shadow-glow text-white font-medium rounded-xl py-2.5 text-sm transition-colors">
             {t('help.got_it')}
           </button>
         </div>

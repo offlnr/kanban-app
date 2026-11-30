@@ -2,8 +2,141 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Design tokens.
+ * Neutrals are remapped from gray to zinc (cooler, cleaner) so every existing
+ * gray-* utility in the app picks up the new palette without touching markup.
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-gray-50: oklch(98.5% 0 0);
+  --color-gray-100: oklch(96.7% 0.001 286.375);
+  --color-gray-200: oklch(92% 0.004 286.32);
+  --color-gray-300: oklch(87.1% 0.006 286.286);
+  --color-gray-400: oklch(70.5% 0.015 286.067);
+  --color-gray-500: oklch(55.2% 0.016 285.938);
+  --color-gray-600: oklch(44.2% 0.017 285.786);
+  --color-gray-700: oklch(37% 0.013 285.805);
+  --color-gray-800: oklch(23.5% 0.009 285.823);
+  --color-gray-900: oklch(17.5% 0.006 285.885);
+  --color-gray-950: oklch(13.5% 0.005 285.823);
+
+  --shadow-card: 0 1px 2px 0 rgb(24 24 27 / 0.04), 0 1px 3px 0 rgb(24 24 27 / 0.06);
+  --shadow-elevated: 0 10px 30px -12px rgb(24 24 27 / 0.18), 0 4px 10px -6px rgb(24 24 27 / 0.08);
+  --shadow-glow: 0 8px 24px -8px rgb(99 102 241 / 0.55);
+
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-scale-in: scale-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-up: slide-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-toast-in: toast-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
 @layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100;
+  }
+
   .dark {
     color-scheme: dark;
   }
+
+  ::selection {
+    @apply bg-indigo-500/20;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-indigo-500;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gray-300) transparent;
+  }
+  .dark * {
+    scrollbar-color: var(--color-gray-700) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Reusable building blocks */
+@utility app-bg {
+  @apply bg-gray-50 dark:bg-gray-950;
+  background-image:
+    radial-gradient(60rem 30rem at 100% -10%, rgb(99 102 241 / 0.08), transparent 60%),
+    radial-gradient(40rem 24rem at -10% 0%, rgb(168 85 247 / 0.06), transparent 60%);
+}
+
+@utility glass-header {
+  @apply sticky top-0 z-30 border-b border-gray-200/70 bg-white/75 backdrop-blur-xl dark:border-white/5 dark:bg-gray-950/70;
+}
+
+@utility card {
+  @apply rounded-2xl border border-gray-200/80 bg-white shadow-card dark:border-white/[0.06] dark:bg-gray-900;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-150 select-none disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98];
+}
+@utility btn-primary {
+  @apply btn bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-glow hover:to-violet-600;
+}
+@utility btn-secondary {
+  @apply btn border border-gray-200 bg-white text-gray-700 shadow-card hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white;
+}
+@utility btn-ghost {
+  @apply btn text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white;
+}
+@utility btn-danger {
+  @apply btn bg-red-600 text-white shadow-card hover:bg-red-700;
+}
+
+@utility icon-btn {
+  @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white;
+}
+@utility icon-btn-sm {
+  @apply inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-500 dark:hover:bg-white/5 dark:hover:text-white;
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-card transition-shadow placeholder:text-gray-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 focus:outline-none dark:border-white/10 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-indigo-500;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300;
+}
+
+@utility tab {
+  @apply rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+}
+@utility tab-active {
+  @apply rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap bg-white text-gray-900 shadow-card dark:bg-white/10 dark:text-white;
 }

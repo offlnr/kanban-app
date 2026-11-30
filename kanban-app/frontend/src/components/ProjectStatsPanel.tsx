@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { IconX } from './icons'
 import type { Project, KanbanColumn, Task, WorkPackage } from '../types'
 
 interface Props {
@@ -23,7 +24,7 @@ function MiniBar({ value, total, color }: { value: number; total: number; color?
   const pct = total === 0 ? 0 : Math.round((value / total) * 100)
   return (
     <div className="flex items-center gap-2">
-      <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full h-1.5 overflow-hidden">
+      <div className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 overflow-hidden">
         <div className={`h-full rounded-full transition-all ${color ?? 'bg-indigo-500'}`} style={{ width: `${pct}%` }} />
       </div>
       <span className="text-xs text-gray-500 dark:text-gray-400 w-5 text-right">{value}</span>
@@ -49,10 +50,10 @@ export default function ProjectStatsPanel({ project, columns, tasks, workPackage
   }))
 
   return (
-    <aside className="fixed inset-y-0 right-0 z-20 w-80 shadow-2xl border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-y-auto flex flex-col lg:static lg:w-72 lg:shadow-none">
-      <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between sticky top-0 bg-white dark:bg-gray-800 z-10">
+    <aside className="fixed inset-y-0 right-0 z-20 w-80 shadow-2xl border-l border-gray-200 dark:border-white/10 bg-white dark:bg-gray-900 overflow-y-auto flex flex-col lg:static lg:w-72 lg:shadow-none">
+      <div className="px-5 py-4 border-b border-gray-100 dark:border-white/10 flex items-center justify-between sticky top-0 bg-white dark:bg-gray-900 z-10">
         <h2 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{t('stats_panel.title')}</h2>
-        <button onClick={onClose} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 text-lg leading-none" title={t('stats_panel.close')}>✕</button>
+        <button onClick={onClose} className="icon-btn-sm" title={t('stats_panel.close')} aria-label="Close"><IconX size={16} /></button>
       </div>
 
       <div className="px-5 py-4 space-y-6 flex-1">
@@ -63,7 +64,7 @@ export default function ProjectStatsPanel({ project, columns, tasks, workPackage
 
         <section>
           <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-2">{t('stats_panel.section_general')}</p>
-          <div className="divide-y divide-gray-50 dark:divide-gray-700">
+          <div className="divide-y divide-gray-50 dark:divide-white/5">
             <StatRow label={t('stats_panel.total_tasks')}    value={tasks.length} />
             <StatRow label={t('stats_panel.estimated_hours')} value={totalHours > 0 ? `${totalHours}h` : '—'} />
             <StatRow label={t('stats_panel.columns')}         value={columns.length} />
@@ -76,7 +77,7 @@ export default function ProjectStatsPanel({ project, columns, tasks, workPackage
           <section>
             <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-3">{t('stats_panel.section_progress')}</p>
             <div className="flex items-center gap-3 mb-1">
-              <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+              <div className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-full h-2 overflow-hidden">
                 <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: `${completionPct}%` }} />
               </div>
               <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 w-10 text-right">{completionPct}%</span>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { IconX } from './icons'
 import type { Task, TaskPriority } from '../types'
 import { tasksService } from '../services/tasks.service'
 import { useToast } from '../contexts/ToastContext'
@@ -47,14 +48,14 @@ export default function TaskEditModal({ task, onSave, onClose }: Props) {
     }
   }
 
-  const inputCls = "w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+  const inputCls = "input"
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onClick={onClose}>
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/40 backdrop-blur-sm" onClick={onClose}>
+      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-elevated border border-gray-200/80 dark:border-white/10 animate-scale-in w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-semibold text-gray-900 dark:text-gray-100">{t('task_edit.title')}</h2>
-          <button onClick={onClose} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 text-lg leading-none">✕</button>
+          <button onClick={onClose} className="icon-btn-sm" aria-label="Close"><IconX size={16} /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -121,7 +122,7 @@ export default function TaskEditModal({ task, onSave, onClose }: Props) {
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium rounded-lg py-2 text-sm transition-colors"
+              className="flex-1 bg-gradient-to-b from-indigo-500 to-indigo-600 hover:to-violet-600 shadow-glow disabled:opacity-50 text-white font-medium rounded-lg py-2 text-sm transition-colors"
             >
               {saving ? t('common.saving') : t('task_edit.save_btn')}
             </button>

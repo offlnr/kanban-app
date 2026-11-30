@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import ProjectHeader from '../components/ProjectHeader'
 import { projectsService } from '../services/projects.service'
 import { kanbanColumnsService } from '../services/kanbanColumns.service'
 import { tasksService } from '../services/tasks.service'
 import { phasesService } from '../services/phases.service'
 import { workPackagesService } from '../services/workPackages.service'
-import LangToggle from '../components/LangToggle'
-import ThemeToggle from '../components/ThemeToggle'
 import PageLoader from '../components/PageLoader'
 import type { Project, KanbanColumn, Task, WorkPackage, Phase } from '../types'
 
@@ -31,13 +30,13 @@ function Ring({ pct }: { pct: number }) {
   )
 }
 
-function StatCard({ label, value, sub, color = 'text-gray-900' }: {
+function StatCard({ label, value, sub, color = 'text-gray-900 dark:text-gray-100' }: {
   label: string; value: string | number; sub?: string; color?: string
 }) {
   return (
-    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+    <div className="card p-4">
       <p className="text-xs text-gray-400 dark:text-gray-500 font-medium mb-1">{label}</p>
-      <p className={`text-2xl font-bold ${color}`}>{value}</p>
+      <p className={`text-2xl font-bold tracking-tight tabular-nums ${color}`}>{value}</p>
       {sub && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{sub}</p>}
     </div>
   )
@@ -51,7 +50,7 @@ function HBar({ label, value, total, color }: { label: string; value: number; to
         <span className="text-xs text-gray-600 dark:text-gray-300 truncate max-w-40">{label}</span>
         <span className="text-xs text-gray-400 dark:text-gray-500 ml-2 shrink-0">{value} — {pct}%</span>
       </div>
-      <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div className="h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
         <div
           className="h-full rounded-full transition-all duration-500"
           style={{ width: `${pct}%`, background: color ?? '#6366f1' }}
@@ -141,37 +140,9 @@ export default function SummaryPage() {
     .filter((r) => r.total > 0)
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
+    <div className="app-bg min-h-screen flex flex-col">
 
-      {/* Header */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shrink-0">
-        <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <button onClick={() => navigate('/dashboard')} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors shrink-0">
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <h1 className="font-semibold text-gray-900 dark:text-gray-100 truncate">{project?.name}</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <LangToggle />
-            <ThemeToggle />
-            <nav className="hidden sm:flex gap-1">
-              <Link to={`/projects/${projectId}`}         className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.kanban')}</Link>
-              <Link to={`/projects/${projectId}/edt`}     className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.wbs')}</Link>
-              <Link to={`/projects/${projectId}/members`} className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.members')}</Link>
-              <span className="text-sm font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-3 py-1.5 rounded-lg">{t('nav.summary')}</span>
-            </nav>
-          </div>
-        </div>
-        <nav className="flex sm:hidden gap-1 px-4 pb-2">
-          <Link to={`/projects/${projectId}`}         className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-2.5 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.kanban')}</Link>
-          <Link to={`/projects/${projectId}/edt`}     className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-2.5 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.wbs')}</Link>
-          <Link to={`/projects/${projectId}/members`} className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-2.5 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">{t('nav.members')}</Link>
-          <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-2.5 py-1.5 rounded-lg">{t('nav.summary')}</span>
-        </nav>
-      </header>
+      <ProjectHeader projectId={projectId} title={project?.name} active="summary" />
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
@@ -197,7 +168,7 @@ export default function SummaryPage() {
             </div>
 
             {/* progress hero */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-6">
+            <div className="card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-6">
               <div className="relative shrink-0">
                 <Ring pct={pct} />
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -212,7 +183,7 @@ export default function SummaryPage() {
                       ? t('summary.tasks_in_col', { done: doneCount, total: tasks.length, col: lastCol.name })
                       : t('summary.tasks_done_generic', { done: doneCount, total: tasks.length })}
                   </p>
-                  <div className="h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                  <div className="h-3 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-emerald-500 rounded-full transition-all duration-700"
                       style={{ width: `${pct}%` }}
@@ -224,7 +195,7 @@ export default function SummaryPage() {
                     <p className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">
                       {doneHours > 0 ? t('summary.hours_done_of_total', { done: doneHours, total: totalHours }) : t('summary.hours_total_only', { total: totalHours })}
                     </p>
-                    <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                    <div className="h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-indigo-400 rounded-full transition-all duration-700"
                         style={{ width: `${totalHours === 0 ? 0 : Math.round((doneHours / totalHours) * 100)}%` }}
@@ -242,7 +213,7 @@ export default function SummaryPage() {
 
             {/* por columna + por prioridad */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+              <div className="card p-5">
                 <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-4">{t('summary.section_by_col')}</p>
                 <div className="space-y-3">
                   {sortedCols.map((col) => {
@@ -260,7 +231,7 @@ export default function SummaryPage() {
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+              <div className="card p-5">
                 <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-4">{t('summary.section_by_priority')}</p>
                 <div className="space-y-3">
                   {(Object.keys(PRIORITY_COLORS) as (keyof typeof PRIORITY_COLORS)[]).map((p) => {
@@ -282,16 +253,16 @@ export default function SummaryPage() {
             {/* vencimientos + horas */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+              <div className="card p-5">
                 <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-4">{t('summary.section_due_dates')}</p>
                 <div className="space-y-2">
                   {[
                     { labelKey: 'summary.due_overdue', value: overdueCount,   color: 'bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-400',      dot: 'bg-red-400' },
                     { labelKey: 'summary.due_today',   value: dueTodayCount,  color: 'bg-orange-100 dark:bg-orange-950/50 text-orange-700 dark:text-orange-400', dot: 'bg-orange-400' },
                     { labelKey: 'summary.due_week',    value: dueWeekCount,   color: 'bg-yellow-100 dark:bg-yellow-950/50 text-yellow-700 dark:text-yellow-400', dot: 'bg-yellow-400' },
-                    { labelKey: 'summary.due_none',    value: noDueDateCount, color: 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400',    dot: 'bg-gray-300 dark:bg-gray-600' },
+                    { labelKey: 'summary.due_none',    value: noDueDateCount, color: 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400',    dot: 'bg-gray-300 dark:bg-gray-600' },
                   ].map(({ labelKey, value, color, dot }) => (
-                    <div key={labelKey} className="flex items-center justify-between py-1.5 border-b border-gray-50 dark:border-gray-700/50 last:border-0">
+                    <div key={labelKey} className="flex items-center justify-between py-1.5 border-b border-gray-50 dark:border-white/10/50 last:border-0">
                       <div className="flex items-center gap-2">
                         <span className={`w-2 h-2 rounded-full ${dot}`} />
                         <span className="text-sm text-gray-600 dark:text-gray-300">{t(labelKey)}</span>
@@ -304,7 +275,7 @@ export default function SummaryPage() {
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+              <div className="card p-5">
                 <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-4">{t('summary.section_hours')}</p>
                 {totalHours === 0 ? (
                   <p className="text-sm text-gray-400 dark:text-gray-500 py-4 text-center">{t('summary.no_hours')}</p>
@@ -340,7 +311,7 @@ export default function SummaryPage() {
 
             {/* por fase */}
             {phaseRows.length > 0 && (
-              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+              <div className="card p-5">
                 <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-4">{t('summary.section_phases')}</p>
                 <div className="space-y-4">
                   {phaseRows.map(({ phase, total, done }) => {
@@ -351,7 +322,7 @@ export default function SummaryPage() {
                           <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate max-w-60">{phase.name}</span>
                           <span className="text-xs text-gray-400 dark:text-gray-500 shrink-0 ml-3">{t('summary.phase_tasks', { done, total, pct: p })}</span>
                         </div>
-                        <div className="h-2.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div className="h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-500"
                             style={{ width: `${p}%`, background: p === 100 ? '#10b981' : '#6366f1' }}
