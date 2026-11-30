@@ -32,7 +32,7 @@ class KanbanColumnService:
 
     async def create(self, project_id: int, user_id: int, data: KanbanColumnCreate) -> KanbanColumnRead:
         await self._require_project_access(project_id, user_id, write=True)
-        column = await self.repo.create(project_id=project_id, name=data.name, order=data.order)
+        column = await self.repo.create(project_id=project_id, name=data.name, order=data.order, color=data.color)
         return KanbanColumnRead.model_validate(column)
 
     async def list_by_project(self, project_id: int, user_id: int) -> list[KanbanColumnRead]:

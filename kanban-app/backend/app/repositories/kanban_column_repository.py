@@ -7,8 +7,8 @@ class KanbanColumnRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def create(self, project_id: int, name: str, order: int) -> KanbanColumn:
-        column = KanbanColumn(project_id=project_id, name=name, order=order)
+    async def create(self, project_id: int, name: str, order: int, color: str | None = None) -> KanbanColumn:
+        column = KanbanColumn(project_id=project_id, name=name, order=order, color=color)
         self.db.add(column)
         await self.db.commit()
         await self.db.refresh(column)
