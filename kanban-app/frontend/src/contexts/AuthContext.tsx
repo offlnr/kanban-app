@@ -12,13 +12,39 @@ interface AuthContextValue {
 }
 
 const REFRESH_INTERVAL_MS = 20 * 60 * 1000
+const USER_CACHE_KEY = 'user'
+
+// Last known profile, so a reload can render immediately while /auth/me revalidates
+function readCachedUser(): User | null {
+  try {
+    const raw = localStorage.getItem(USER_CACHE_KEY)
+    return raw ? (JSON.parse(raw) as User) : null
+  } catch {
+    return null
+  }
+}
+
+function cacheUser(user: User | null) {
+  try {
+    if (user) localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user))
+    else localStorage.removeItem(USER_CACHE_KEY)
+  } catch {
+    // Storage full or unavailable (e.g. large avatar): the cache is optional
+  }
+}
 
 const AuthContext = createContext<AuthContextValue>(null!)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'))
-  const [loading, setLoading] = useState(true)
+  const [user, setUserState] = useState<User | null>(() => (token ? readCachedUser() : null))
+  // With a cached profile there is nothing to wait for; /auth/me refreshes it in the background
+  const [loading, setLoading] = useState(() => Boolean(token) && user === null)
+
+  const setUser = (next: User | null) => {
+    setUserState(next)
+    cacheUser(next)
+  }
 
   useEffect(() => {
     if (!token) {
@@ -29,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(({ data }) => setUser(data))
       .catch(() => {
         setToken(null)
+        setUser(null)
         localStorage.removeItem('token')
       })
       .finally(() => setLoading(false))
@@ -59,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     localStorage.removeItem('token')
+    cacheUser(null)
     setToken(null)
     setUser(null)
   }

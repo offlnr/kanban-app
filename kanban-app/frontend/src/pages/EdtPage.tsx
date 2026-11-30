@@ -8,13 +8,12 @@ import PageLoader from '../components/PageLoader'
 import { useToast } from '../contexts/ToastContext'
 import { useConfirm } from '../contexts/ConfirmContext'
 import { ProjectRoleProvider } from '../contexts/ProjectRoleContext'
-import { projectsService } from '../services/projects.service'
+import { loadProjectData } from '../services/projectData'
 import { phasesService } from '../services/phases.service'
 import { workPackagesService } from '../services/workPackages.service'
-import { tasksService } from '../services/tasks.service'
 import { kanbanColumnsService } from '../services/kanbanColumns.service'
 import { exportProjectToExcel } from '../utils/exportToExcel'
-import type { Project, Phase, WorkPackage, Task } from '../types'
+import type { Project, Phase, WorkPackage, Task, MemberRole } from '../types'
 
 interface WPWithTasks extends WorkPackage {
   tasks: Task[]
@@ -97,31 +96,25 @@ export default function EdtPage() {
 
   useEffect(() => {
     const load = async () => {
-      const [proj, phs, allTasks] = await Promise.all([
-        projectsService.get(projectId),
-        phasesService.list(projectId),
-        tasksService.listByProject(projectId),
-      ])
+      const { project: proj, phases: phs, tasks: allTasks, workPackages: allWps, members } =
+        await loadProjectData(projectId)
       setProject(proj)
+      setUserRole(members.current_user_role as MemberRole)
       document.title = `${proj.name} | KanbanApp`
 
-      const phasesWithData = await Promise.all(
-        phs.map(async (phase) => {
-          const wps = await workPackagesService.list(phase.id)
-          return {
-            ...phase,
-            workPackages: wps.map((wp) => ({
-              ...wp,
-              tasks: allTasks.filter((t) => t.work_package_id === wp.id),
-            })),
-          }
-        })
-      )
+      const phasesWithData = phs.map((phase) => ({
+        ...phase,
+        workPackages: allWps
+          .filter((wp) => wp.phase_id === phase.id)
+          .map((wp) => ({
+            ...wp,
+            tasks: allTasks.filter((t) => t.work_package_id === wp.id),
+          })),
+      }))
       setPhases(phasesWithData)
       setExpandedPhases(new Set(phasesWithData.map((p) => p.id)))
       setLoading(false)
     }
-    projectsService.getMyRole(projectId).then(setUserRole).catch(() => {})
     load().catch(() => navigate('/dashboard'))
     return () => { document.title = 'KanbanApp' }
   }, [projectId])
@@ -240,7 +233,7 @@ export default function EdtPage() {
     )
     const allTasks: Task[] = phases.flatMap((p) => p.workPackages.flatMap((wp) => wp.tasks))
     const flatPhases: Phase[] = phases.map(({ workPackages: _, ...p }) => p as Phase)
-    exportProjectToExcel({
+    await exportProjectToExcel({
       projectName: project?.name ?? 'proyecto',
       columns,
       tasks: allTasks,

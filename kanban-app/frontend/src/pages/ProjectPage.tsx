@@ -3,11 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import ProjectHeader from '../components/ProjectHeader'
 import { IconEye, IconPanel } from '../components/icons'
-import { projectsService } from '../services/projects.service'
+import { loadProjectData } from '../services/projectData'
 import { kanbanColumnsService } from '../services/kanbanColumns.service'
 import { tasksService } from '../services/tasks.service'
-import { phasesService } from '../services/phases.service'
-import { workPackagesService } from '../services/workPackages.service'
 import KanbanBoard from '../components/kanban/KanbanBoard'
 import KanbanFilters from '../components/kanban/KanbanFilters'
 import HelpModal from '../components/HelpModal'
@@ -20,7 +18,7 @@ import { ProjectMembersProvider } from '../contexts/ProjectMembersContext'
 import { useAuth } from '../contexts/AuthContext'
 import type { AssigneeFilter } from '../components/kanban/KanbanFilters'
 import type { NewTaskPayload } from '../components/kanban/kanban.utils'
-import type { Project, KanbanColumn, Task, WorkPackage, Phase, TaskPriority, User } from '../types'
+import type { Project, KanbanColumn, Task, WorkPackage, Phase, TaskPriority, User, MemberRole } from '../types'
 import { exportProjectToExcel } from '../utils/exportToExcel'
 
 export default function ProjectPage() {
@@ -48,24 +46,15 @@ export default function ProjectPage() {
 
   useEffect(() => {
     const load = async () => {
-      const [proj, cols, tks, phs] = await Promise.all([
-        projectsService.get(projectId),
-        kanbanColumnsService.list(projectId),
-        tasksService.listByProject(projectId),
-        phasesService.list(projectId),
-      ])
+      const { project: proj, columns: cols, tasks: tks, phases: phs, workPackages: wps, members: membersData } =
+        await loadProjectData(projectId)
       setProject(proj)
       document.title = `${proj.name} | KanbanApp`
       setColumns(cols)
       setTasks(tks)
       setPhases(phs)
-      const [wpLists, role, membersData] = await Promise.all([
-        Promise.all(phs.map((p) => workPackagesService.list(p.id))),
-        projectsService.getMyRole(projectId),
-        projectsService.getMembers(projectId),
-      ])
-      setWorkPackages(wpLists.flat())
-      setUserRole(role)
+      setWorkPackages(wps)
+      setUserRole(membersData.current_user_role as MemberRole)
       setMembers([membersData.owner, ...membersData.members.map((m) => m.user)])
       setLoading(false)
     }

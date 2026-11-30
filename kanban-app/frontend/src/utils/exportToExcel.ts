@@ -1,4 +1,3 @@
-import * as XLSX from 'xlsx'
 import type { KanbanColumn, Task, WorkPackage, Phase } from '../types'
 
 interface ExportData {
@@ -16,7 +15,9 @@ const PRIORITY_LABELS: Record<string, string> = {
   critical: 'Crítica',
 }
 
-export function exportProjectToExcel(data: ExportData) {
+export async function exportProjectToExcel(data: ExportData) {
+  // xlsx is large (~400 KB): load it only when the user actually exports
+  const XLSX = await import('xlsx')
   const wb = XLSX.utils.book_new()
 
   // Sheet 1: Kanban — one row per task, grouped by column

@@ -2,11 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import ProjectHeader from '../components/ProjectHeader'
-import { projectsService } from '../services/projects.service'
-import { kanbanColumnsService } from '../services/kanbanColumns.service'
-import { tasksService } from '../services/tasks.service'
-import { phasesService } from '../services/phases.service'
-import { workPackagesService } from '../services/workPackages.service'
+import { loadProjectData } from '../services/projectData'
 import PageLoader from '../components/PageLoader'
 import type { Project, KanbanColumn, Task, WorkPackage, Phase } from '../types'
 
@@ -85,19 +81,10 @@ export default function SummaryPage() {
 
   useEffect(() => {
     const load = async () => {
-      const [proj, cols, tks, phs] = await Promise.all([
-        projectsService.get(projectId),
-        kanbanColumnsService.list(projectId),
-        tasksService.listByProject(projectId),
-        phasesService.list(projectId),
-      ])
+      const { project: proj, columns: cols, tasks: tks, phases: phs, workPackages: wps, members: membersData } =
+        await loadProjectData(projectId)
       setProject(proj); document.title = `${proj.name} | KanbanApp`; setColumns(cols); setTasks(tks); setPhases(phs)
-
-      const [wpLists, membersData] = await Promise.all([
-        Promise.all(phs.map((p) => workPackagesService.list(p.id))),
-        projectsService.getMembers(projectId),
-      ])
-      setWPs(wpLists.flat())
+      setWPs(wps)
       setMembers(1 + membersData.members.length)
       setLoading(false)
     }

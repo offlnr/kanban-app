@@ -2,6 +2,12 @@ import api from './api'
 import type { WorkPackage } from '../types'
 
 export const workPackagesService = {
+  /** Every work package of a project, ordered by phase */
+  async listByProject(projectId: number): Promise<WorkPackage[]> {
+    const { data } = await api.get<WorkPackage[]>(`/projects/${projectId}/work-packages`)
+    return data
+  },
+
   async list(phaseId: number): Promise<WorkPackage[]> {
     const { data } = await api.get<WorkPackage[]>(`/phases/${phaseId}/work-packages`)
     return data
