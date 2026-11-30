@@ -50,6 +50,11 @@ class WorkPackageService:
         )
         return WorkPackageRead.model_validate(wp)
 
+    async def list_by_project(self, project_id: int, user_id: int) -> list[WorkPackageRead]:
+        await self._require_project_access(project_id, user_id)
+        wps = await self.repo.get_by_project(project_id)
+        return [WorkPackageRead.model_validate(wp) for wp in wps]
+
     async def list_by_phase(self, phase_id: int, user_id: int) -> list[WorkPackageRead]:
         project_id = await self._get_project_id(phase_id)
         await self._require_project_access(project_id, user_id)

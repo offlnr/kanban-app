@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.work_package import WorkPackage
+from app.models.phase import Phase
 
 
 class WorkPackageRepository:
@@ -30,6 +31,15 @@ class WorkPackageRepository:
     async def get_by_id(self, wp_id: int) -> WorkPackage | None:
         result = await self.db.execute(select(WorkPackage).where(WorkPackage.id == wp_id))
         return result.scalar_one_or_none()
+
+    async def get_by_project(self, project_id: int) -> list[WorkPackage]:
+        result = await self.db.execute(
+            select(WorkPackage)
+            .join(Phase, WorkPackage.phase_id == Phase.id)
+            .where(Phase.project_id == project_id)
+            .order_by(Phase.order, WorkPackage.order)
+        )
+        return list(result.scalars().all())
 
     async def get_by_phase(self, phase_id: int) -> list[WorkPackage]:
         result = await self.db.execute(

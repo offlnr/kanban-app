@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 # Side-effect imports: register all models in Base.metadata for Alembic
 from app.models import user, project, phase, work_package, kanban_column, task  # noqa: F401
@@ -11,6 +12,8 @@ app = FastAPI(
     title="Kanban App API",
     version="0.1.0",
 )
+
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 app.add_middleware(
     CORSMiddleware,

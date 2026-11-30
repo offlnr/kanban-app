@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import { useConfirm } from '../contexts/ConfirmContext'
 import { projectsService } from '../services/projects.service'
+import { prefetchProjectData } from '../services/projectData'
 import AppHeader from '../components/AppHeader'
 import { gradientFor, initialsOf } from '../components/UserAvatar'
 import { IconCalendar, IconChevronRight, IconFolder, IconPlus, IconTrash, IconX } from '../components/icons'
@@ -122,6 +123,11 @@ export default function DashboardPage() {
                 tabIndex={0}
                 onClick={() => navigate(`/projects/${project.id}`)}
                 onKeyDown={(e) => e.key === 'Enter' && navigate(`/projects/${project.id}`)}
+                onPointerEnter={() => {
+                  // Hovering usually means a click is coming: start loading the board
+                  void import('./ProjectPage')
+                  prefetchProjectData(project.id)
+                }}
                 className="card group relative flex animate-slide-up cursor-pointer flex-col p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-elevated dark:hover:border-indigo-500/30"
                 style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
               >
