@@ -7,7 +7,7 @@ from app.repositories.work_package_repository import WorkPackageRepository
 from app.repositories.phase_repository import PhaseRepository
 from app.models.task import Task
 from app.models.project import MemberRole
-from app.schemas.task import TaskCreate, TaskUpdate, TaskRead
+from app.schemas.task import TaskCreate, TaskUpdate, TaskRead, ColumnTaskOrder
 
 
 class TaskService:
@@ -102,3 +102,21 @@ class TaskService:
         project_id = await self._get_project_id_from_column(task.column_id)
         await self._require_project_access(project_id, user_id, write=True)
         await self.repo.delete(task)
+
+    async def reorder_column(self, column_id: int, user_id: int, data: ColumnTaskOrder) -> list[TaskRead]:
+        project_id = await self._get_project_id_from_column(column_id)
+        await self._require_project_access(project_id, user_id, write=True)
+        if len(set(data.task_ids)) != len(data.task_ids):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Duplicate task ids")
+        tasks = {t.id: t for t in await self.repo.get_by_ids(data.task_ids)}
+        if len(tasks) != len(data.task_ids):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+        # Every task must already live in this project (possibly in another column)
+        column_projects: dict[int, int] = {}
+        for task in tasks.values():
+            if task.column_id not in column_projects:
+                column_projects[task.column_id] = await self._get_project_id_from_column(task.column_id)
+            if column_projects[task.column_id] != project_id:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Task does not belong to this project")
+        ordered = await self.repo.set_column_order(column_id, [tasks[i] for i in data.task_ids])
+        return [TaskRead.model_validate(t) for t in ordered]

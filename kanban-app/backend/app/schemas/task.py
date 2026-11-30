@@ -26,6 +26,11 @@ class TaskUpdate(BaseModel):
     order: int | None = None
 
 
+class ColumnTaskOrder(BaseModel):
+    """Full ordered list of task ids for a column (tasks may come from other columns of the project)."""
+    task_ids: list[int] = Field(max_length=1000)
+
+
 class TaskRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

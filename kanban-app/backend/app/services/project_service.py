@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.user_repository import UserRepository
+from app.repositories.task_repository import TaskRepository
 from app.models.project import Project, MemberRole
 from app.schemas.project import (
     ProjectCreate, ProjectUpdate, ProjectRead,
@@ -74,6 +75,8 @@ class ProjectService:
         if not member:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
         await self.repo.remove_member(member)
+        # A former member keeps no assignments in a project they can no longer see
+        await TaskRepository(self.repo.db).unassign_user_in_project(project_id, target_user_id)
 
     async def get_my_role(self, project_id: int, user_id: int) -> dict:
         project = await self._get_or_404(project_id)
