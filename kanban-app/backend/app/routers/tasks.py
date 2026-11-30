@@ -4,7 +4,7 @@ from app.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.user import User
 from app.services.task_service import TaskService
-from app.schemas.task import TaskCreate, TaskUpdate, TaskRead
+from app.schemas.task import TaskCreate, TaskUpdate, TaskRead, ColumnTaskOrder
 
 router = APIRouter(tags=["tasks"])
 
@@ -44,3 +44,13 @@ async def delete_task(
     db: AsyncSession = Depends(get_db),
 ):
     await TaskService(db).delete(task_id, current_user.id)
+
+
+@router.put("/columns/{column_id}/task-order", response_model=list[TaskRead])
+async def reorder_column_tasks(
+    column_id: int,
+    data: ColumnTaskOrder,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await TaskService(db).reorder_column(column_id, current_user.id, data)

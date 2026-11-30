@@ -148,6 +148,8 @@ pytest
 
 Tests run against an in-memory SQLite database, so PostgreSQL is not required.
 
+GitHub Actions runs the backend tests and the frontend build (`tsc` + Vite) on every pull request and on pushes to `main` (`.github/workflows/ci.yml`).
+
 ---
 
 ## Security notes

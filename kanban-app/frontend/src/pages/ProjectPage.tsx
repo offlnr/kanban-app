@@ -16,8 +16,11 @@ import PageLoader from '../components/PageLoader'
 import { useToast } from '../contexts/ToastContext'
 import { useConfirm } from '../contexts/ConfirmContext'
 import { ProjectRoleProvider } from '../contexts/ProjectRoleContext'
+import { ProjectMembersProvider } from '../contexts/ProjectMembersContext'
+import { useAuth } from '../contexts/AuthContext'
+import type { AssigneeFilter } from '../components/kanban/KanbanFilters'
 import type { NewTaskPayload } from '../components/kanban/kanban.utils'
-import type { Project, KanbanColumn, Task, WorkPackage, Phase, TaskPriority } from '../types'
+import type { Project, KanbanColumn, Task, WorkPackage, Phase, TaskPriority, User } from '../types'
 import { exportProjectToExcel } from '../utils/exportToExcel'
 
 export default function ProjectPage() {
@@ -35,8 +38,10 @@ export default function ProjectPage() {
   const [showPanel, setShowPanel] = useState(() => window.innerWidth >= 1024)
   const [filterPriorities, setFilterPriorities] = useState<TaskPriority[]>([])
   const [filterWpId, setFilterWpId] = useState<number | null>(null)
-  const [membersCount, setMembersCount] = useState(0)
+  const [filterAssignee, setFilterAssignee] = useState<AssigneeFilter>('all')
+  const [members, setMembers] = useState<User[]>([])
   const [userRole, setUserRole] = useState<'owner' | 'editor' | 'viewer'>('viewer')
+  const { user } = useAuth()
   const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
@@ -61,7 +66,7 @@ export default function ProjectPage() {
       ])
       setWorkPackages(wpLists.flat())
       setUserRole(role)
-      setMembersCount(1 + membersData.members.length)
+      setMembers([membersData.owner, ...membersData.members.map((m) => m.user)])
       setLoading(false)
     }
     load().catch(() => navigate('/dashboard'))
@@ -79,8 +84,12 @@ export default function ProjectPage() {
   }
 
   const handleAddTask = async (columnId: number, payload: NewTaskPayload) => {
+    // New tasks go to the bottom of the column
+    const order = Math.max(-1, ...tasks.filter((t) => t.column_id === columnId).map((t) => t.order)) + 1
     try {
       const task = await tasksService.create({
+        order,
+        assigned_to: payload.assignedTo,
         column_id: columnId,
         work_package_id: payload.workPackageId,
         title: payload.title,
@@ -133,12 +142,22 @@ export default function ProjectPage() {
     setColumns((prev) => prev.map((c) => c.id === columnId ? { ...c, color } : c))
   }
 
+  const isFiltered = filterPriorities.length > 0 || filterWpId !== null || filterAssignee !== 'all'
+  const matchesFilters = (task: Task) =>
+    (filterPriorities.length === 0 || filterPriorities.includes(task.priority)) &&
+    (filterWpId === null || task.work_package_id === filterWpId) &&
+    (filterAssignee === 'all' ||
+      (filterAssignee === 'me' && task.assigned_to === user?.id) ||
+      (filterAssignee === 'none' && task.assigned_to === null) ||
+      task.assigned_to === filterAssignee)
+
   if (loading) {
     return <PageLoader />
   }
 
   return (
     <ProjectRoleProvider value={userRole}>
+    <ProjectMembersProvider value={members}>
     <div className="app-bg h-screen flex flex-col">
       <ProjectHeader
         projectId={projectId}
@@ -190,18 +209,18 @@ export default function ProjectPage() {
               workPackages={workPackages}
               priorities={filterPriorities}
               workPackageId={filterWpId}
+              assignee={filterAssignee}
+              members={members}
               totalTasks={tasks.length}
-              visibleTasks={tasks.filter(t =>
-                (filterPriorities.length === 0 || filterPriorities.includes(t.priority)) &&
-                (filterWpId === null || t.work_package_id === filterWpId)
-              ).length}
+              visibleTasks={tasks.filter(matchesFilters).length}
               onPriorityToggle={(p) =>
                 setFilterPriorities((prev) =>
                   prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]
                 )
               }
               onWorkPackageChange={setFilterWpId}
-              onClear={() => { setFilterPriorities([]); setFilterWpId(null) }}
+              onAssigneeChange={setFilterAssignee}
+              onClear={() => { setFilterPriorities([]); setFilterWpId(null); setFilterAssignee('all') }}
             />
           )}
 
@@ -216,13 +235,7 @@ export default function ProjectPage() {
             onDeleteTask={handleDeleteTask}
             onDeleteColumn={handleDeleteColumn}
             onColorChange={handleColorChange}
-            taskFilter={
-              filterPriorities.length > 0 || filterWpId !== null
-                ? (t) =>
-                    (filterPriorities.length === 0 || filterPriorities.includes(t.priority)) &&
-                    (filterWpId === null || t.work_package_id === filterWpId)
-                : undefined
-            }
+            taskFilter={isFiltered ? matchesFilters : undefined}
           />
         </div>
 
@@ -237,7 +250,7 @@ export default function ProjectPage() {
               columns={columns}
               tasks={tasks}
               workPackages={workPackages}
-              membersCount={membersCount}
+              membersCount={members.length}
               onClose={() => setShowPanel(false)}
             />
           </>
@@ -246,6 +259,7 @@ export default function ProjectPage() {
 
       {showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
     </div>
+    </ProjectMembersProvider>
     </ProjectRoleProvider>
   )
 }

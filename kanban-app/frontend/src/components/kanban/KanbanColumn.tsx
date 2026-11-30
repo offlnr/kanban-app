@@ -4,6 +4,7 @@ import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { KanbanColumn as Col, Task, WorkPackage, TaskPriority } from '../../types'
 import TaskCard from './TaskCard'
+import AssigneeSelect from '../AssigneeSelect'
 import { kanbanColumnsService } from '../../services/kanbanColumns.service'
 import { colId, type NewTaskPayload } from './kanban.utils'
 import { useCanEdit } from '../../contexts/ProjectRoleContext'
@@ -52,6 +53,7 @@ export default function KanbanColumn({
   const [priority, setPriority] = useState<TaskPriority>('medium')
   const [hours, setHours] = useState('')
   const [dueDate, setDueDate] = useState('')
+  const [assignedTo, setAssignedTo] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
   const [editingName, setEditingName] = useState(false)
   const [nameValue, setNameValue] = useState(column.name)
@@ -76,6 +78,7 @@ export default function KanbanColumn({
     setPriority('medium')
     setHours('')
     setDueDate('')
+    setAssignedTo(null)
   }
 
   const handleAdd = async (e: React.FormEvent) => {
@@ -90,6 +93,7 @@ export default function KanbanColumn({
         priority,
         estimated_hours: hours ? parseFloat(hours) : undefined,
         due_date: dueDate || undefined,
+        assignedTo: assignedTo ?? undefined,
       })
       resetForm()
       setAdding(false)
@@ -287,6 +291,7 @@ export default function KanbanColumn({
                     className={inputCls}
                   />
                 </div>
+                <AssigneeSelect value={assignedTo} onChange={setAssignedTo} className={inputCls} />
                 <select
                   value={wpId}
                   onChange={(e) => setWpId(Number(e.target.value))}

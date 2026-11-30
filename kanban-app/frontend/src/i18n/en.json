@@ -177,7 +177,10 @@
     "x_of_y": "{{visible}} of {{total}} {{noun}}",
     "task_singular": "task",
     "task_plural": "tasks",
-    "clear": "✕ Clear"
+    "clear": "✕ Clear",
+    "assignee_label": "Assignee",
+    "all_assignees": "Everyone",
+    "my_tasks": "My tasks"
   },
   "stats_panel": {
     "title": "Project summary",
@@ -312,5 +315,10 @@
     "hours_completed": "Completed",
     "hours_pending": "Pending",
     "phase_tasks": "{{done}}/{{total}} tasks — {{pct}}%"
+  },
+  "task": {
+    "assignee": "Assignee",
+    "unassigned": "Unassigned",
+    "assigned_to": "Assigned to {{name}}"
   }
 }

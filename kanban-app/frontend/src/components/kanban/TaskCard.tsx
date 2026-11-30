@@ -5,6 +5,8 @@ import { CSS } from '@dnd-kit/utilities'
 import type { Task } from '../../types'
 import TaskEditModal from '../TaskEditModal'
 import { useCanEdit } from '../../contexts/ProjectRoleContext'
+import { useMember } from '../../contexts/ProjectMembersContext'
+import UserAvatar from '../UserAvatar'
 import { IconCalendar, IconClock, IconGrip, IconPencil, IconTrash } from '../icons'
 
 const priorityStyles: Record<string, { dot: string; text: string }> = {
@@ -43,6 +45,7 @@ export default function TaskCard({ task: initialTask, overlay = false, accentCol
   const [task, setTask] = useState(initialTask)
   const [editing, setEditing] = useState(false)
   const canEdit = useCanEdit()
+  const assignee = useMember(task.assigned_to)
   const { t, i18n } = useTranslation()
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -120,12 +123,19 @@ export default function TaskCard({ task: initialTask, overlay = false, accentCol
                 </span>
               )
             })()}
-            {task.estimated_hours != null && (
-              <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-gray-400 tabular-nums">
-                <IconClock size={11} />
-                {task.estimated_hours}h
-              </span>
-            )}
+            <span className="ml-auto flex items-center gap-2">
+              {task.estimated_hours != null && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-400 tabular-nums">
+                  <IconClock size={11} />
+                  {task.estimated_hours}h
+                </span>
+              )}
+              {assignee && (
+                <span title={t('task.assigned_to', { name: assignee.full_name })}>
+                  <UserAvatar name={assignee.full_name} avatarUrl={assignee.avatar_url} className="h-5 w-5 text-[9px]" />
+                </span>
+              )}
+            </span>
           </div>
         </div>
       </div>
